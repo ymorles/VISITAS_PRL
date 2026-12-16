@@ -405,6 +405,9 @@ html,body{min-height:100%;background:#EEF2F8;font-family:-apple-system,BlinkMacS
 .tb{background:var(--az);position:sticky;top:0;z-index:20}
 .tb-inner{display:flex;align-items:center;gap:10px;padding:13px 15px 9px}
 .tb h1{font-size:15px;font-weight:600;color:#fff;flex:1}
+.tb .gv{display:none;flex-shrink:0;align-items:center;gap:5px;height:34px;padding:0 10px;border-radius:8px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.18);color:#fff;font:700 12px inherit;font-family:inherit;cursor:pointer}
+body.en-visita .tb .gv{display:flex}
+.tb h1{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tb .sub{font-size:11px;color:rgba(255,255,255,.6);padding:0 15px 9px}
 .bb{background:rgba(255,255,255,.15);border:none;border-radius:8px;color:#fff;width:34px;height:34px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:20px;flex-shrink:0}
 .pb{background:rgba(255,255,255,.2);height:3px}
@@ -607,12 +610,6 @@ canvas#cv-firma{width:100%;height:130px;cursor:crosshair;display:block;touch-act
 <body>
 <div class="app">
 
-<!-- BOTÓN FLOTANTE: GUARDAR BORRADOR Y VOLVER AL INICIO -->
-<div id="btn-guardar-volver" style="display:none;position:fixed;bottom:20px;right:16px;z-index:500">
-  <button onclick="guardarYVolver()" style="background:var(--az);color:#fff;border:none;border-radius:12px;padding:11px 16px;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer;box-shadow:0 4px 16px rgba(0,86,179,.35);display:flex;align-items:center;gap:7px">
-    <span style="font-size:16px">&#128190;</span> Guardar y volver
-  </button>
-</div>
 
 <!-- HOME -->
 <div class="screen active" id="s-home">
@@ -1781,6 +1778,20 @@ function restaurarBorrador(draft) {
   ir(pantalla);
 }
 
+// Botón "Guardar" dentro de cada barra superior (se muestra solo durante una visita)
+(function(){
+  var barras = document.querySelectorAll('.tb-inner');
+  for (var i = 0; i < barras.length; i++) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'gv';
+    b.title = 'Guardar y volver al inicio';
+    b.innerHTML = '<span style="font-size:14px">&#128190;</span> Guardar';
+    b.onclick = function(){ guardarYVolver(); };
+    barras[i].appendChild(b);
+  }
+})();
+
 function guardarYVolver() {
   // Guardar pantalla actual antes de nada
   var pantActual = document.querySelector('.screen.active') ? document.querySelector('.screen.active').id : '';
@@ -2100,11 +2111,8 @@ function ir(id) {
   window.scrollTo(0, 0);
 
   // Mostrar botón flotante "Guardar y volver" cuando estamos en una visita
-  var btnFlot = document.getElementById('btn-guardar-volver');
-  if (btnFlot) {
-    var enVisita = id !== 's-home' && id !== 's-cfg' && id !== 's-export';
-    btnFlot.style.display = enVisita ? 'block' : 'none';
-  }
+  var enVisita = id !== 's-home' && id !== 's-cfg' && id !== 's-export';
+  document.body.classList.toggle('en-visita', enVisita);
 
   if (id === 's-informe') genInforme();
   if (id === 's-export') {
